@@ -27,4 +27,5 @@ enum AdminRightsEnum: int {
     case CreateBlacklistedStrings = 21;
     case ViewRecentPosts = 22;
     case AprovarPosts = 23;
+    case Chat = 24;
 }

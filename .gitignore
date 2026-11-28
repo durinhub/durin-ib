@@ -22,3 +22,4 @@ todo
 app/Marmelos/Marmelos.php
 composer.lock
 serverconf/
+.phpunit.result.cache

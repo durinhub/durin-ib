@@ -73,6 +73,9 @@
             @if(Auth::user()->canDo(App\Enums\AdminRightsEnum::AprovarPosts))
                         <li><a href="{{ route('pendentes') }}"><button type="button" class="btn btn-warning">Posts pendentes de aprovação</button></a></li>
             @endif  
+            @if(Auth::user()->canDo(App\Enums\AdminRightsEnum::Chat))
+                        <li><a href="{{ route('chat.index') }}"><button type="button" class="btn btn-primary">Chat</button></a></li>
+            @endif  
                         <li>
                         <li><a href="/logout"><button type="button" class="btn btn-danger">Logout</button></a></li>
                         </li>

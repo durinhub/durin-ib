@@ -17,6 +17,7 @@ use App\Http\Controllers\AdsController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ArquivoController;
 use App\Http\Controllers\BlacklistedStringController;
+use App\Http\Controllers\ChatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -197,6 +198,19 @@ Route::group(['middleware'=>['auth']], function(){
     Route::post('/add_blacklist', [BlacklistedStringController::class, 'store'])
         ->name('blacklist.store');
         
+    // Chat de admins: usuários sem o direito "chat" (incluindo não autenticados) recebem 403,
+    // verificado no ChatController e nos authorize() dos Form Requests.
+    Route::get('/chat', [ChatController::class, 'getIndex'])
+        ->name('chat.index');
+
+    Route::post('/chat', [ChatController::class, 'store'])
+        ->name('chat.send')
+        ->middleware('throttle:30,1');
+
+    Route::post('/chat/delete', [ChatController::class, 'destroy'])
+        ->name('chat.destroy')
+        ->middleware('throttle:30,1');
+
 });
 
 Auth::routes();
