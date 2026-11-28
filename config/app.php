@@ -56,6 +56,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Allowed Hosts
+    |--------------------------------------------------------------------------
+    |
+    | Lista de nomes de host permitidos no cabeçalho Host das requisições.
+    | Protege contra host header poisoning (redirecionamentos e URLs geradas
+    | a partir de um Host forjado). Entradas iniciando com "*." casam com
+    | subdomínios. Se vazio, usa o host de APP_URL mais endereços de loopback.
+    |
+    */
+
+    'allowed_hosts' => array_values(array_filter(array_map(
+        'trim', explode(',', (string) env('ALLOWED_HOSTS', ''))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
