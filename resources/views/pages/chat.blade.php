@@ -12,7 +12,9 @@
                 <span class="free-text">Admin destinatário:</span><br>
                 <select name="target_id" required>
                     @foreach($adminsChat as $admin)
-                    <option value="{{ $admin->id }}"> {{ $admin->name }}</option>
+                        @if($admin->id != Auth::id())
+                        <option value="{{ $admin->id }}"> {{ $admin->name }}</option>
+                        @endif
                     @endforeach
                 </select><br><br>
                 <span class="free-text">Mensagem (máximo de 500 caracteres):</span><br>
