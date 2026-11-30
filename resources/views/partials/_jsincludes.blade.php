@@ -15,11 +15,14 @@
         }
 
         #context-menu button {
+            display: block;
+            width: 100%;
             border: none;
             background: white;
             padding: 10px 15px;
             cursor: pointer;
             text-align: left;
+            white-space: nowrap;
         }
 
         #context-menu button:hover {
@@ -56,6 +59,10 @@
     </style>
 
 <div id="context-menu">
+        <button type="button" id="copy-selection">
+            Copiar
+        </button>
+
         <button type="button" id="use-selection">
             Blacklistar String
         </button>
@@ -86,6 +93,9 @@
 
 
 <script>
+        const copyButton =
+            document.getElementById('copy-selection');
+
         const contextMenu =
             document.getElementById('context-menu');
 
@@ -96,6 +106,17 @@
 
         let selectedText = '';
 
+        let feedbackTimer = null;
+
+        function escondeContextMenu() {
+            if (feedbackTimer !== null) {
+                clearTimeout(feedbackTimer);
+                feedbackTimer = null;
+            }
+
+            contextMenu.style.display = 'none';
+        }
+
         document.addEventListener('contextmenu', event => {
             const selection = window.getSelection();
             selectedText = selection
@@ -103,26 +124,98 @@
                 : '';
 
             if (!selectedText) {
-                contextMenu.style.display = 'none';
+                escondeContextMenu();
                 return; // Keep the native context menu
             }
 
             event.preventDefault();
 
+            // Discard the feedback of a previous copy
+            if (feedbackTimer !== null) {
+                clearTimeout(feedbackTimer);
+                feedbackTimer = null;
+
+                if (copyButton.dataset.label)
+                    copyButton.textContent = copyButton.dataset.label;
+            }
+
             contextMenu.style.display = 'block';
 
             // Keep the menu inside the viewport
             contextMenu.style.left =
-                Math.min(event.clientX, window.innerWidth - 180) + 'px';
+                Math.max(0, Math.min(
+                    event.clientX,
+                    window.innerWidth - contextMenu.offsetWidth
+                )) + 'px';
 
             contextMenu.style.top =
-                Math.min(event.clientY, window.innerHeight - 50) + 'px';
+                Math.max(0, Math.min(
+                    event.clientY,
+                    window.innerHeight - contextMenu.offsetHeight
+                )) + 'px';
+        });
+
+        // Clicking the menu must not clear the text the user selected
+        contextMenu.addEventListener('mousedown', event => {
+            event.preventDefault();
+        });
+
+        function copiaParaClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext)
+                return navigator.clipboard.writeText(text);
+
+            // Fallback for pages served over plain http, where the
+            // asynchronous clipboard API is not available
+            return new Promise((resolve, reject) => {
+                const helper = document.createElement('textarea');
+                helper.value = text;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.top = '-1000px';
+                document.body.appendChild(helper);
+                helper.select();
+
+                try {
+                    if (document.execCommand('copy'))
+                        resolve();
+                    else
+                        reject(new Error('copy command refused'));
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    helper.remove();
+                }
+            });
+        }
+
+        function feedbackBotao(button, message, delay) {
+            if (!button.dataset.label)
+                button.dataset.label = button.textContent.trim();
+
+            button.textContent = message;
+
+            feedbackTimer = setTimeout(() => {
+                feedbackTimer = null;
+                button.textContent = button.dataset.label;
+                contextMenu.style.display = 'none';
+            }, delay);
+        }
+
+        copyButton.addEventListener('click', () => {
+            if (!selectedText) {
+                escondeContextMenu();
+                return;
+            }
+
+            copiaParaClipboard(selectedText)
+                .then(() => feedbackBotao(copyButton, 'Copiado!', 150))
+                .catch(() => feedbackBotao(copyButton, 'Falha ao copiar', 250));
         });
 
         document.getElementById('use-selection')
             .addEventListener('click', () => {
                 textInput.value = selectedText;
-                contextMenu.style.display = 'none';
+                escondeContextMenu();
                 modal.classList.add('open');
                 textInput.focus();
                 textInput.select();
@@ -135,7 +228,7 @@
 
         document.addEventListener('click', event => {
             if (!contextMenu.contains(event.target)) {
-                contextMenu.style.display = 'none';
+                escondeContextMenu();
             }
         });
 
@@ -147,7 +240,7 @@
 
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
-                contextMenu.style.display = 'none';
+                escondeContextMenu();
                 modal.classList.remove('open');
             }
         });
